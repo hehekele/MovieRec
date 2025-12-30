@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}用户注册 - 电影推荐系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        overflow: hidden;
+        display: flex;
+    }
+    .register-info {
+        flex: 1;
+        background: linear-gradient(135deg, #6c757d, #adb5bd);
+        padding: 3rem;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .register-form-container {
+        flex: 1.2;
+        padding: 3rem;
+    }
+    .form-control {
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+    }
+    .btn-register {
+        width: 100%;
+        padding: 0.75rem;
+        border-radius: 10px;
+        font-weight: 600;
+        margin-top: 1rem;
+    }
+    @media (max-width: 768px) {
+        .register-container { flex-direction: column; }
+        .register-info { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-container">
+    <div class="register-info">
+        <h2 class="mb-4">加入我们</h2>
+        <p class="lead">创建一个账户，开启您的电影探索之旅。获取专属的智能推荐服务。</p>
+        <div class="mt-4">
+            <p><i class="fas fa-user-plus me-2"></i> 快速注册流程</p>
+            <p><i class="fas fa-heart me-2"></i> 收藏您喜爱的电影</p>
+            <p><i class="fas fa-star me-2"></i> 为电影评分贡献价值</p>
+        </div>
+    </div>
+    <div class="register-form-container">
+        <h3 class="mb-4 text-center">用户注册</h3>
+        <form action="/register/" method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">用户名</label>
+                <input type="text" name="username" class="form-control" placeholder="3-18位字符" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">邮箱</label>
+                <input type="email" name="email" class="form-control" placeholder="example@mail.com" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">密码</label>
+                <input type="password" name="password1" class="form-control" placeholder="3-18位字符" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">确认密码</label>
+                <input type="password" name="password2" class="form-control" placeholder="请再次输入密码" required>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label d-block">感兴趣的电影类型 (多选，用于初始推荐)</label>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for tag in movie_tags %}
+                    <div class="form-check form-check-inline m-0">
+                        <input class="form-check-input d-none" type="checkbox" name="fav_types" id="tag_{{ forloop.counter }}" value="{{ tag }}">
+                        <label class="btn btn-outline-secondary btn-sm rounded-pill px-3" for="tag_{{ forloop.counter }}">
+                            {{ tag }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <style>
+                .form-check-input:checked + label {
+                    background-color: #0d6efd;
+                    color: white;
+                    border-color: #0d6efd;
+                }
+            </style>
+
+            <button type="submit" class="btn btn-primary btn-register">立即注册</button>
+            <div class="text-center mt-4">
+                <span class="text-muted">已有账号？</span>
+                <a href="{% url 'login' %}" class="text-decoration-none">立即登录</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

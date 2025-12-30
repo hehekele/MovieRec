@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}用户登录 - 电影推荐系统{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        background: #fff;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        overflow: hidden;
+        display: flex;
+    }
+    .login-info {
+        flex: 1;
+        background: linear-gradient(135deg, var(--primary-color), #5c8dfa);
+        padding: 3rem;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .login-form-container {
+        flex: 1.2;
+        padding: 3rem;
+    }
+    .form-control {
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1rem;
+    }
+    .btn-login {
+        width: 100%;
+        padding: 0.75rem;
+        border-radius: 10px;
+        font-weight: 600;
+        margin-top: 1rem;
+    }
+    @media (max-width: 768px) {
+        .login-container { flex-direction: column; }
+        .login-info { display: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-info">
+        <h2 class="mb-4">欢迎回来！</h2>
+        <p class="lead">登录您的账户，探索更多精彩电影，获取个性化推荐服务。</p>
+        <div class="mt-4">
+            <p><i class="fas fa-check-circle me-2"></i> 个性化电影推荐</p>
+            <p><i class="fas fa-check-circle me-2"></i> 实时热度排行榜</p>
+            <p><i class="fas fa-check-circle me-2"></i> 完善的电影资料库</p>
+        </div>
+    </div>
+    <div class="login-form-container">
+        <h3 class="mb-4 text-center">用户登录</h3>
+        <form action="/login/" method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label class="form-label">用户名</label>
+                <input type="text" name="username" class="form-control" placeholder="请输入用户名" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">密码</label>
+                <input type="password" name="password" class="form-control" placeholder="请输入密码" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-login">立即登录</button>
+            <div class="text-center mt-4">
+                <span class="text-muted">还没有账号？</span>
+                <a href="{% url 'register' %}" class="text-decoration-none">立即注册</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

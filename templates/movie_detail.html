@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - 电影详情{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-container {
+        background: #fff;
+        border-radius: 20px;
+        padding: 3rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        margin-bottom: 3rem;
+    }
+    .detail-poster {
+        width: 100%;
+        max-width: 350px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .detail-info h1 {
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+    }
+    .info-item {
+        margin-bottom: 1rem;
+        display: flex;
+    }
+    .info-label {
+        font-weight: 600;
+        width: 80px;
+        color: var(--secondary-color);
+    }
+    .info-value {
+        flex: 1;
+    }
+    .score-large {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #ffc107;
+    }
+    .summary-box {
+        background: #f8f9fa;
+        padding: 2rem;
+        border-radius: 15px;
+        line-height: 1.8;
+    }
+    .section-title {
+        border-left: 5px solid var(--primary-color);
+        padding-left: 1rem;
+        margin: 3rem 0 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="row">
+        <div class="col-md-4 text-center mb-4 mb-md-0">
+            <img src="{{ movie.poster|default:'https://via.placeholder.com/350x525?text=No+Poster' }}" class="detail-poster" alt="{{ movie.title }}">
+        </div>
+        <div class="col-md-8 detail-info">
+            <h1>{{ movie.title }}</h1>
+            
+            <div class="d-flex align-items-center mb-4">
+                <div class="score-large me-2">{{ movie.score|default:"--" }}</div>
+                <div>
+                    <div class="text-muted">评分</div>
+                    <div class="text-warning">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-item">
+                <div class="info-label">类型</div>
+                <div class="info-value">{{ movie.type|default:"未知" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">地区</div>
+                <div class="info-value">{{ movie.regions|default:"未知" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">上映日期</div>
+                <div class="info-value">{{ movie.date|date:"Y-m-d"|default:"未知" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">演员</div>
+                <div class="info-value">{{ movie.actors|default:"暂无资料" }}</div>
+            </div>
+
+            <div class="mt-5">
+                <button class="btn btn-primary btn-lg px-5 me-3">
+                    <i class="fas fa-play me-2"></i>立即观看
+                </button>
+                <button class="btn btn-outline-danger btn-lg px-4">
+                    <i class="far fa-heart me-2"></i>收藏
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="section-title">剧情简介</h3>
+    <div class="summary-box">
+        {{ movie.summary|default:"暂无剧情简介。" }}
+    </div>
+
+    <h3 class="section-title">相关推荐</h3>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+        {% for rel in related_movies %}
+            <div class="col">
+                <div class="movie-card">
+                    <a href="{% url 'movie_detail' rel.id %}" class="text-decoration-none text-dark">
+                        <img src="{{ rel.poster|default:'https://via.placeholder.com/150x225?text=No+Poster' }}" class="movie-poster" style="height: 200px;" alt="{{ rel.title }}">
+                        <div class="movie-info p-2">
+                            <div class="movie-title small fw-bold mb-0 text-truncate">{{ rel.title }}</div>
+                            <div class="small text-warning">{{ rel.score }}</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

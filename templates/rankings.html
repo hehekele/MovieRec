@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ rank_title }} - 电影推荐系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- 左侧侧边栏：排行榜分类 -->
+    <div class="col-md-3">
+        <div class="list-group shadow-sm mb-4">
+            <div class="list-group-item bg-dark text-white fw-bold">
+                <i class="fas fa-list-ol me-2"></i>排行榜分类
+            </div>
+            <a href="{% url 'movie_rankings' %}?type=hot" 
+               class="list-group-item list-group-item-action {% if rank_type == 'hot' %}active{% endif %}">
+                <i class="fas fa-fire me-2 text-danger"></i>热度评分榜
+            </a>
+            <a href="{% url 'movie_rankings' %}?type=new" 
+               class="list-group-item list-group-item-action {% if rank_type == 'new' %}active{% endif %}">
+                <i class="fas fa-clock me-2 text-primary"></i>最新上映榜
+            </a>
+            <a href="{% url 'movie_rankings' %}?type=recommend" 
+               class="list-group-item list-group-item-action {% if rank_type == 'recommend' %}active{% endif %}">
+                <i class="fas fa-magic me-2 text-warning"></i>个性化推荐榜
+            </a>
+        </div>
+
+        <div class="card shadow-sm border-0 bg-light">
+            <div class="card-body">
+                <h6 class="card-title fw-bold">排行榜说明</h6>
+                <p class="card-text small text-muted">
+                    数据实时更新，综合考虑电影评分、上映时间及用户行为偏好。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧内容：电影列表 -->
+    <div class="col-md-9">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <h3 class="fw-bold mb-0">
+                <i class="fas {{ rank_icon }} me-2"></i>{{ rank_title }}
+                <small class="text-muted fs-6 ms-2">TOP 50</small>
+            </h3>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="list-group list-group-flush">
+                {% for movie in movies %}
+                <div class="list-group-item list-group-item-action p-3">
+                    <div class="row align-items-center">
+                        <!-- 排名数字 -->
+                        <div class="col-1 text-center">
+                            <span class="fs-4 fw-bold {% if forloop.counter <= 3 %}text-danger{% else %}text-muted{% endif %}">
+                                {{ forloop.counter }}
+                            </span>
+                        </div>
+                        
+                        <!-- 海报 -->
+                        <div class="col-2 col-md-1">
+                            <a href="{% url 'movie_detail' movie.id %}">
+                                <img src="{{ movie.poster|default:'https://via.placeholder.com/60x90?text=No+Poster' }}" 
+                                     class="img-fluid rounded shadow-sm" alt="{{ movie.title }}">
+                            </a>
+                        </div>
+
+                        <!-- 详情 -->
+                        <div class="col-7 col-md-8">
+                            <h5 class="mb-1">
+                                <a href="{% url 'movie_detail' movie.id %}" class="text-decoration-none text-dark fw-bold">
+                                    {{ movie.title }}
+                                </a>
+                            </h5>
+                            <p class="mb-1 text-muted small">
+                                {{ movie.date|date:"Y" }} | {{ movie.type|default:"未知" }} | {{ movie.regions|default:"未知" }}
+                            </p>
+                            <p class="mb-0 text-muted small text-truncate d-none d-md-block" style="max-width: 400px;">
+                                主演：{{ movie.actors|default:"暂无" }}
+                            </p>
+                        </div>
+
+                        <!-- 评分 -->
+                        <div class="col-2 text-end">
+                            <div class="text-warning fw-bold fs-5">
+                                <i class="fas fa-star me-1"></i>{{ movie.score|default:"0.0" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center p-5 text-muted">
+                    <i class="fas fa-folder-open fa-3x mb-3"></i>
+                    <p>暂无榜单数据</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,4 @@
+numpy~=1.23.5
+torch~=2.1.0+cu121
+pandas~=2.3.3
+tqdm~=4.64.0
