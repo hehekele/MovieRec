@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}数据可视化仪表盘 - 电影推荐系统{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold"><i class="fas fa-chart-pie me-2 text-primary"></i>推荐系统多维数据分析</h2>
+            <p class="text-muted">通过大模型与深度学习模型 DeepFM 提取的个性化兴趣分布</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- 用户偏好雷达图 -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="fas fa-bullseye me-2 text-danger"></i>个人偏好维度 (基于历史评分)
+                </div>
+                <div class="card-body">
+                    <div id="radarChart" style="height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 推荐结果饼图 -->
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white fw-bold">
+                    <i class="fas fa-chart-pie me-2 text-warning"></i>推荐结果类型分布 (DeepFM)
+                </div>
+                <div class="card-body">
+                    <div id="pieChart" style="height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 全站评分柱状图 -->
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white fw-bold">
+                    <i class="fas fa-chart-bar me-2 text-success"></i>全站电影评分分布统计
+                </div>
+                <div class="card-body">
+                    <div id="barChart" style="height: 400px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 1. 雷达图
+    var radarChart = echarts.init(document.getElementById('radarChart'));
+    var radarOption = {
+        tooltip: {},
+        radar: {
+            indicator: {{ radar_indicator|safe }},
+            radius: '65%'
+        },
+        series: [{
+            name: '用户偏好得分',
+            type: 'radar',
+            data: [{
+                value: {{ radar_data|safe }},
+                name: '偏好权重',
+                areaStyle: {
+                    color: 'rgba(255, 99, 132, 0.2)'
+                },
+                lineStyle: {
+                    color: 'rgba(255, 99, 132, 1)'
+                },
+                itemStyle: {
+                    color: 'rgba(255, 99, 132, 1)'
+                }
+            }]
+        }]
+    };
+    radarChart.setOption(radarOption);
+
+    // 2. 饼图
+    var pieChart = echarts.init(document.getElementById('pieChart'));
+    var pieOption = {
+        tooltip: {
+            trigger: 'item',
+            formatter: '{a} <br/>{b}: {c} ({d}%)'
+        },
+        legend: {
+            orient: 'vertical',
+            left: 'left',
+            type: 'scroll'
+        },
+        series: [{
+            name: '电影类型',
+            type: 'pie',
+            radius: ['40%', '70%'],
+            avoidLabelOverlap: false,
+            itemStyle: {
+                borderRadius: 10,
+                borderColor: '#fff',
+                borderWidth: 2
+            },
+            label: {
+                show: false,
+                position: 'center'
+            },
+            emphasis: {
+                label: {
+                    show: true,
+                    fontSize: '20',
+                    fontWeight: 'bold'
+                }
+            },
+            labelLine: {
+                show: false
+            },
+            data: {{ pie_data|safe }}
+        }]
+    };
+    pieChart.setOption(pieOption);
+
+    // 3. 柱状图
+    var barChart = echarts.init(document.getElementById('barChart'));
+    var barOption = {
+        tooltip: {
+            trigger: 'axis',
+            axisPointer: { type: 'shadow' }
+        },
+        grid: {
+            left: '3%',
+            right: '4%',
+            bottom: '3%',
+            containLabel: true
+        },
+        xAxis: [{
+            type: 'category',
+            data: {{ bar_labels|safe }},
+            axisTick: { alignWithLabel: true }
+        }],
+        yAxis: [{
+            type: 'value'
+        }],
+        series: [{
+            name: '评价次数',
+            type: 'bar',
+            barWidth: '60%',
+            data: {{ bar_values|safe }},
+            itemStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                    { offset: 0, color: '#83bff6' },
+                    { offset: 0.5, color: '#188df0' },
+                    { offset: 1, color: '#188df0' }
+                ])
+            }
+        }]
+    };
+    barChart.setOption(barOption);
+
+    // 响应式调整
+    window.addEventListener('resize', function() {
+        radarChart.resize();
+        pieChart.resize();
+        barChart.resize();
+    });
+</script>
+{% endblock %}

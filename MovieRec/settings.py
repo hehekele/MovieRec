@@ -131,3 +131,13 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# 大模型配置 (DeepSeek & Gemini via 147API)
+LLM_API_BASE = "https://api1.147ai.com/v1"
+LLM_API_KEY = "sk-xf2Fyf5ElJiuZqq2HLYqnWTcRaaMnoN2PTqeelZsjncECqq3"
+LLM_MODEL = "deepseek-chat"
+
+# Gemini 图像生成配置
+GEMINI_API_BASE = "api1.147ai.com"
+GEMINI_API_KEY = "sk-xf2Fyf5ElJiuZqq2HLYqnWTcRaaMnoN2PTqeelZsjncECqq3"
+GEMINI_MODEL = "gemini-2.5-flash-image-preview"

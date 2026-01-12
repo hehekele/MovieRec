@@ -10,6 +10,8 @@
     <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
     <!-- 引入 Bootstrap JS 及其依赖 -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- 引入 ECharts -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
     <style>
         :root {
             --primary-color: #3a6ff7;
@@ -134,7 +136,10 @@
                         <a class="nav-link" href="{% url 'front_index' %}">首页</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'movie_rankings' %}">排行榜</a>
+                        <a class="nav-link" href="{% url 'movie_rankings' %}"><i class="fas fa-trophy me-1"></i>排行榜</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'data_dashboard' %}"><i class="fas fa-chart-line me-1"></i>数据分析</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'movie_list' %}">影片库</a>
@@ -180,7 +185,8 @@
     <!-- 页脚 -->
     <footer class="footer">
         <div class="container text-center">
-            <p class="mb-1">&copy; 基于混合推荐的个性化电影推荐系统的设计与实现</p>
+            <p class="mb-1">&copy; 2026 基于推荐系统的电影服务平台 - 毕业设计项目</p>
+            <p class="text-muted small">技术栈: Django + DeepFM + MySQL</p>
         </div>
     </footer>
 

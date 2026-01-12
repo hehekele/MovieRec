@@ -2,6 +2,95 @@
 
 {% block title %}{{ movie.title }} - 电影详情{% endblock %}
 
+{% block extra_js %}
+<script>
+// AI 深度解析逻辑
+const aiModal = new bootstrap.Modal(document.getElementById('aiAnalysisModal'));
+document.getElementById('aiAnalyzeBtn').addEventListener('click', function() {
+    const movieId = this.getAttribute('data-movie-id');
+    const loading = document.getElementById('aiLoading');
+    const content = document.getElementById('aiContent');
+    const text = document.getElementById('aiAnalysisText');
+
+    loading.classList.remove('d-none');
+    content.classList.add('d-none');
+    aiModal.show();
+
+    fetch(`/movie/${movieId}/ai-analysis/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                text.textContent = "解析失败: " + data.error;
+            } else {
+                text.textContent = data.analysis;
+            }
+            loading.classList.add('d-none');
+            content.classList.remove('d-none');
+        })
+        .catch(err => {
+            text.textContent = "网络请求失败，请稍后重试。";
+            loading.classList.add('d-none');
+            content.classList.remove('d-none');
+        });
+});
+
+// 生成社交素材包逻辑
+document.getElementById('generateVisualKit').addEventListener('click', function() {
+    const movieId = this.getAttribute('data-movie-id');
+    const btn = this;
+    const section = document.getElementById('visualKitSection');
+    
+    // 按钮状态
+    const originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>设计中...';
+
+    fetch(`/movie/${movieId}/visual-kit/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('设计失败：' + data.error);
+            } else {
+                document.getElementById('wallpaperConcept').textContent = data.concept;
+                document.getElementById('wallpaperPrompt').textContent = data.prompt;
+                
+                // 展示生成的图片
+                if (data.image_b64) {
+                    const imgContainer = document.getElementById('generatedImageContainer');
+                    const img = document.getElementById('generatedWallpaper');
+                    img.src = 'data:image/png;base64,' + data.image_b64;
+                    imgContainer.classList.remove('d-none');
+                }
+                
+                section.classList.remove('d-none');
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = originalHtml;
+        });
+});
+
+// 复制功能
+document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const targetId = this.getAttribute('data-target');
+        const text = document.getElementById(targetId).textContent;
+        navigator.clipboard.writeText(text).then(() => {
+            const icon = this.querySelector('i');
+            icon.classList.replace('far', 'fas');
+            icon.classList.replace('fa-copy', 'fa-check');
+            setTimeout(() => {
+                icon.classList.replace('fas', 'far');
+                icon.classList.replace('fa-check', 'fa-copy');
+            }, 2000);
+        });
+    });
+});
+</script>
+{% endblock %}
+
 {% block extra_css %}
 <style>
     .detail-container {
@@ -62,7 +151,7 @@
             <h1>{{ movie.title }}</h1>
             
             <div class="d-flex align-items-center mb-4">
-                <div class="score-large me-2">{{ movie.score|default:"--" }}</div>
+                <div class="score-large me-2">{{ movie.score|default_if_none:"--" }}</div>
                 <div>
                     <div class="text-muted">评分</div>
                     <div class="text-warning">
@@ -71,6 +160,7 @@
                         <i class="fas fa-star"></i>
                         <i class="fas fa-star"></i>
                         <i class="fas fa-star-half-alt"></i>
+                        <span class="ms-1 text-muted small">({{ movie.score|default:"0" }}分)</span>
                     </div>
                 </div>
             </div>
@@ -96,9 +186,88 @@
                 <button class="btn btn-primary btn-lg px-5 me-3">
                     <i class="fas fa-play me-2"></i>立即观看
                 </button>
+                <button class="btn btn-outline-info btn-lg px-4 me-3" id="aiAnalyzeBtn" data-movie-id="{{ movie.id }}">
+                    <i class="fas fa-magic me-2"></i>AI 深度解析
+                </button>
+                <button class="btn btn-outline-secondary btn-lg px-4 me-3" id="generateVisualKit" data-movie-id="{{ movie.id }}">
+                    <i class="fas fa-paint-brush me-2"></i>生成社交素材包
+                </button>
                 <button class="btn btn-outline-danger btn-lg px-4">
                     <i class="far fa-heart me-2"></i>收藏
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI 深度解析 Modal -->
+    <div class="modal fade" id="aiAnalysisModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+                <div class="modal-header bg-info text-white" style="border-radius: 20px 20px 0 0;">
+                    <h5 class="modal-title fw-bold"><i class="fas fa-robot me-2"></i>AI 深度美学解析</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div id="aiLoading" class="text-center py-5">
+                        <div class="spinner-grow text-info" role="status"></div>
+                        <p class="mt-3 text-muted">DeepSeek-V3 正在深度研读电影艺术内核...</p>
+                    </div>
+                    <div id="aiContent" class="d-none">
+                        <div class="alert alert-warning py-2 mb-4">
+                            <i class="fas fa-shield-halved me-2"></i>已开启<strong>“零剧透”</strong>保护模式
+                        </div>
+                        <div id="aiAnalysisText" class="lh-lg" style="white-space: pre-wrap;"></div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 社交素材包展示区 -->
+    <div id="visualKitSection" class="d-none mt-5">
+        <h3 class="section-title">AI 视觉实验室 (DeepSeek-V3 x Gemini-2.5)</h3>
+        <div class="row g-4">
+            <!-- 左侧：设计理念与提示词 -->
+            <div class="col-md-5">
+                <div class="card h-100 border-0 shadow-sm bg-light" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold text-primary mb-4">
+                            <i class="fas fa-paint-brush me-2"></i>壁纸设计理念
+                        </h5>
+                        <div class="mb-4">
+                            <label class="small fw-bold text-muted d-block mb-2">设计师思路 (DeepSeek-V3)</label>
+                            <p class="small lh-lg" id="wallpaperConcept"></p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="small fw-bold text-muted d-block mb-2">AI 绘画提示词 (Prompts)</label>
+                            <div class="bg-dark text-light p-3 rounded position-relative" style="min-height: 100px;">
+                                <code class="small text-success" id="wallpaperPrompt" style="word-break: break-all;"></code>
+                                <button class="btn btn-sm btn-link position-absolute top-0 end-0 text-success copy-btn" data-target="wallpaperPrompt">
+                                    <i class="far fa-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mt-4 p-3 bg-white rounded border-start border-4 border-info">
+                            <small class="text-muted"><i class="fas fa-info-circle me-1"></i>此壁纸由 Gemini-2.5-Flash 根据上述提示词实时渲染生成。</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：图片展示 -->
+            <div class="col-md-7">
+                <div id="generatedImageContainer" class="d-none h-100">
+                    <div class="card border-0 shadow-lg bg-dark text-white overflow-hidden h-100" style="border-radius: 15px;">
+                        <img id="generatedWallpaper" src="" class="card-img h-100 w-100" style="object-fit: cover;" alt="AI Generated Wallpaper">
+                        <div class="card-img-overlay d-flex flex-column justify-content-end" style="background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);">
+                            <h5 class="card-title mb-1">{{ movie.title }}</h5>
+                            <p class="card-text small text-light-50">AI 电影氛围壁纸 · 2K Resolution</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

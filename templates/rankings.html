@@ -2,6 +2,78 @@
 
 {% block title %}{{ rank_title }} - 电影推荐系统{% endblock %}
 
+{% block extra_js %}
+<!-- AI 解析模态框 -->
+<div class="modal fade" id="aiAnalysisModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="aiModalLabel text-white">
+                    <i class="fas fa-robot me-2"></i>AI 深度解析：<span id="modalMovieTitle"></span>
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="aiLoading" class="text-center py-5">
+                    <div class="spinner-border text-info" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-3 text-muted">正在调用大模型进行深度艺术分析，请稍候...</p>
+                </div>
+                <div id="aiContent" class="d-none">
+                    <div class="analysis-text lead small mb-0 text-dark" style="line-height: 1.8; text-align: justify; white-space: pre-wrap;"></div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <span class="small text-muted me-auto">
+                    <i class="fas fa-shield-alt me-1 text-success"></i>内容已由 AI 过滤，不含关键剧透
+                </span>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.ai-analyze-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const movieId = this.getAttribute('data-movie-id');
+        const modal = new bootstrap.Modal(document.getElementById('aiAnalysisModal'));
+        const contentDiv = document.getElementById('aiContent');
+        const loadingDiv = document.getElementById('aiLoading');
+        const titleSpan = document.getElementById('modalMovieTitle');
+        const textDiv = contentDiv.querySelector('.analysis-text');
+
+        // 重置状态
+        titleSpan.textContent = '加载中...';
+        textDiv.textContent = '';
+        contentDiv.classList.add('d-none');
+        loadingDiv.classList.remove('d-none');
+        modal.show();
+
+        // 请求接口
+        fetch(`/movie/${movieId}/ai-analysis/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    textDiv.textContent = '解析失败：' + data.error;
+                } else {
+                    titleSpan.textContent = data.title;
+                    textDiv.textContent = data.analysis;
+                }
+                loadingDiv.classList.add('d-none');
+                contentDiv.classList.remove('d-none');
+            })
+            .catch(err => {
+                textDiv.textContent = '网络错误，请稍后再试。';
+                loadingDiv.classList.add('d-none');
+                contentDiv.classList.remove('d-none');
+            });
+    });
+});
+</script>
+{% endblock %}
+
 {% block content %}
 <div class="row">
     <!-- 左侧侧边栏：排行榜分类 -->
@@ -24,7 +96,7 @@
             </a>
         </div>
 
-        <div class="card shadow-sm border-0 bg-light">
+        <div class="card shadow-sm border-0 bg-light mb-4">
             <div class="card-body">
                 <h6 class="card-title fw-bold">排行榜说明</h6>
                 <p class="card-text small text-muted">
@@ -32,16 +104,97 @@
                 </p>
             </div>
         </div>
+
+        {% if rec_genre_json %}
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white fw-bold small">
+                <i class="fas fa-chart-pie me-1 text-primary"></i>本次推荐类型分布
+            </div>
+            <div class="card-body p-0">
+                <div id="recGenreChart" style="height: 250px;"></div>
+            </div>
+        </div>
+        <script>
+            var chartDom = document.getElementById('recGenreChart');
+            var myChart = echarts.init(chartDom);
+            var option = {
+                tooltip: { trigger: 'item' },
+                series: [{
+                    name: '类型',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    label: { show: false },
+                    data: {{ rec_genre_json|safe }}
+                }]
+            };
+            myChart.setOption(option);
+        </script>
+        {% endif %}
     </div>
 
     <!-- 右侧内容：电影列表 -->
     <div class="col-md-9">
         <div class="d-flex align-items-center justify-content-between mb-4">
-            <h3 class="fw-bold mb-0">
-                <i class="fas {{ rank_icon }} me-2"></i>{{ rank_title }}
-                <small class="text-muted fs-6 ms-2">TOP 50</small>
-            </h3>
+            <div>
+                <h3 class="fw-bold mb-0">
+                    <i class="fas {{ rank_icon }} me-2"></i>{{ rank_title }}
+                    <small class="text-muted fs-6 ms-2">TOP 50</small>
+                </h3>
+                {% if recommend_strategy %}
+                <div class="mt-2">
+                    <span class="badge bg-info text-dark">
+                        <i class="fas fa-robot me-1"></i>当前策略：{{ recommend_strategy }}
+                    </span>
+                </div>
+                {% endif %}
+
+                {% if llm_explanation %}
+                <div class="mt-3 p-3 bg-light border-start border-4 border-info rounded shadow-sm">
+                    <h6 class="fw-bold text-info mb-2">
+                        <i class="fas fa-comment-dots me-2"></i>AI 推荐分析 (DeepSeek)
+                    </h6>
+                    <p class="mb-0 small text-dark italic" style="line-height: 1.6;">
+                        "{{ llm_explanation }}"
+                    </p>
+                    {% if user_mood %}
+                    <div class="mt-2 small text-muted">
+                        <i class="fas fa-quote-left me-1"></i>基于您的当前心境：{{ user_mood }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if rank_type == 'recommend' %}
+            <div class="ms-auto">
+                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#moodForm">
+                    <i class="fas fa-edit me-1"></i>定制今日心情
+                </button>
+            </div>
+            {% endif %}
         </div>
+
+        {% if rank_type == 'recommend' %}
+        <div class="collapse {% if not user_mood %}show{% endif %} mb-4" id="moodForm">
+            <div class="card card-body shadow-sm border-info bg-light">
+                <h6 class="fw-bold text-primary mb-3"><i class="fas fa-pen-fancy me-2"></i>现在的你想看什么样的电影？</h6>
+                <form method="POST" action="{% url 'movie_rankings' %}?type=recommend" class="row g-3">
+                    {% csrf_token %}
+                    <div class="col-md-9">
+                        <input type="text" name="mood" class="form-control" placeholder="例如：心情有点低落，想看点治愈系的... 或者：刚考完试，想看点刺激的科幻大片！" value="{{ user_mood|default:'' }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-sync-alt me-1"></i>重新生成推荐
+                        </button>
+                    </div>
+                </form>
+                <div class="mt-2 small text-muted">
+                    提示：输入您的即时心境，AI 将结合 DeepFM 排序结果为您重新挑选最合适的电影。
+                </div>
+            </div>
+        </div>
+        {% endif %}
 
         <div class="card shadow-sm border-0">
             <div class="list-group list-group-flush">
@@ -64,7 +217,7 @@
                         </div>
 
                         <!-- 详情 -->
-                        <div class="col-7 col-md-8">
+                        <div class="col-7 col-md-6">
                             <h5 class="mb-1">
                                 <a href="{% url 'movie_detail' movie.id %}" class="text-decoration-none text-dark fw-bold">
                                     {{ movie.title }}
@@ -73,13 +226,15 @@
                             <p class="mb-1 text-muted small">
                                 {{ movie.date|date:"Y" }} | {{ movie.type|default:"未知" }} | {{ movie.regions|default:"未知" }}
                             </p>
-                            <p class="mb-0 text-muted small text-truncate d-none d-md-block" style="max-width: 400px;">
-                                主演：{{ movie.actors|default:"暂无" }}
-                            </p>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-outline-info ai-analyze-btn" data-movie-id="{{ movie.id }}">
+                                    <i class="fas fa-magic me-1"></i>AI 深度解析
+                                </button>
+                            </div>
                         </div>
 
                         <!-- 评分 -->
-                        <div class="col-2 text-end">
+                        <div class="col-2 col-md-2 text-end">
                             <div class="text-warning fw-bold fs-5">
                                 <i class="fas fa-star me-1"></i>{{ movie.score|default:"0.0" }}
                             </div>

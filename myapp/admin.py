@@ -9,9 +9,9 @@ class MovieAdmin(admin.ModelAdmin):
 
 @admin.register(UserInfo)
 class UserInfoAdmin(admin.ModelAdmin):
-    list_display = ('username', 'nickname', 'email', 'fav_types', 'registration', 'is_staff')
+    list_display = ('username', 'nickname', 'email', 'sex', 'age', 'occupation', 'registration', 'is_staff')
     search_fields = ('username', 'nickname')
-    list_filter = ('registration', 'is_staff')
+    list_filter = ('registration', 'is_staff', 'sex', 'age', 'occupation')
     list_editable = ('nickname',)
 
 @admin.register(UserAction)

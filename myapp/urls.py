@@ -26,5 +26,8 @@ urlpatterns = [
     path("rankings/", views.movie_rankings, name='movie_rankings'),
     path("movies/", views.movie_list, name='movie_list'),
     path("movie/<int:movie_id>/", views.movie_detail, name='movie_detail'),
+    path("dashboard/", views.data_dashboard, name='data_dashboard'),
+    path("movie/<int:movie_id>/ai-analysis/", views.movie_ai_analysis, name='movie_ai_analysis'),
+    path("movie/<int:movie_id>/visual-kit/", views.movie_visual_kit, name='movie_visual_kit'),
     path("", views.front_index), 
 ]

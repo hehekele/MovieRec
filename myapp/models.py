@@ -54,12 +54,33 @@ class UserInfo(AbstractBaseUser, PermissionsMixin):
     # 设置偏好标签用于冷启动
     fav_types = models.CharField(max_length=255, null=True, blank=True, verbose_name="偏好标签")
 
-    sex_choice = {
-        (1, "男"),
-        (2, "女")
-    }
-    sex = models.IntegerField(choices=sex_choice, null=False, verbose_name="性别", default=1)
-    age = models.IntegerField(verbose_name="年龄", null=True)
+    sex_choice = (
+        ('M', "男"),
+        ('F', "女")
+    )
+    sex = models.CharField(max_length=1, choices=sex_choice, null=False, verbose_name="性别", default='M')
+    
+    AGE_CHOICES = (
+        (1, "18岁以下"),
+        (18, "18-24岁"),
+        (25, "25-34岁"),
+        (35, "35-44岁"),
+        (45, "45-49岁"),
+        (50, "50-55岁"),
+        (56, "56岁以上"),
+    )
+    age = models.IntegerField(choices=AGE_CHOICES, verbose_name="年龄段", default=25)
+
+    OCCUPATION_CHOICES = (
+        (0, "其他"), (1, "学术/教育"), (2, "艺术家"), (3, "行政/管理"),
+        (4, "大学生/研究生"), (5, "客服"), (6, "医疗/保健"), (7, "执行/管理"),
+        (8, "农民"), (9, "家庭主妇"), (10, "中小学生"), (11, "律师"),
+        (12, "程序员"), (13, "退休"), (14, "销售/市场"), (15, "科学家"),
+        (16, "自雇"), (17, "技术员/工程师"), (18, "工匠/个体户"), (19, "待业"),
+        (20, "作家"),
+    )
+    occupation = models.IntegerField(choices=OCCUPATION_CHOICES, verbose_name="职业", default=0)
+
     email = models.EmailField(null=False, verbose_name="邮箱", unique=False)
     registration = models.DateTimeField(auto_now_add=True, verbose_name="创建时间", null=False)
     # 兼容 Django Admin 管理后台
